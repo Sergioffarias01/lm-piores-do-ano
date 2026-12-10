@@ -162,7 +162,7 @@ const Cloud={
  async signOut(){await Cloud.Au.signOut(Cloud.auth)},
  async vote(b){const {F,fs}=Cloud;await F.setDoc(F.doc(fs,"voters",ME.uid),{email:ME.email,nome:ME.nome,at:F.serverTimestamp(),ballot:b})},
  async setClosed(v){const {F,fs}=Cloud;await F.setDoc(F.doc(fs,"config","state"),{closed:v},{merge:true})},
- watchVoters(cb){const {F,fs}=Cloud;return F.onSnapshot(F.collection(fs,"voters"),snap=>cb(snap.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return{id:d.id,nome:x.nome||"",email:x.email||"",at:x.at&&x.at.toMillis?x.at.toMillis():0,ballot:Array.isArray(x.ballot)?x.ballot:[]}})),e=>console.warn("firestore:",e&&e.code||e))},
+ watchVoters(cb){const {F,fs}=Cloud;return F.onSnapshot(F.collection(fs,"voters"),snap=>cb(snap.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return{id:d.id,nome:x.nome||"",email:x.email||"",at:x.at&&x.at.toMillis?x.at.toMillis():0,ballot:Array.isArray(x.ballot)?x.ballot:[]}})),e=>{console.warn("firestore:",e&&e.code||e);cb(null,e)})},
  async deleteVoter(id){const {F,fs}=Cloud;await F.deleteDoc(F.doc(fs,"voters",id))},
  async resetAll(){const {F,fs}=Cloud;const snap=await F.getDocs(F.collection(fs,"voters"));let b=F.writeBatch(fs),n=0;for(const d of snap.docs){b.delete(d.ref);if(++n%400===0){await b.commit();b=F.writeBatch(fs)}}await b.commit();await Cloud.setClosed(false)},
  async fraud(){const {F,fs}=Cloud;await F.setDoc(F.doc(fs,"fraud","last"),{at:F.serverTimestamp(),by:ME.nome})}
@@ -261,7 +261,8 @@ document.addEventListener("keydown",e=>{if(view!=="vote")return;if(/^[0-9]$/.tes
 const ap=()=>$("adminpage");
 const fmt=t=>t?new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
 function openAdmin(){ap().classList.add("on");if(!isAdmin()){DB.mode==="local"?renderPin():renderDenied();return}startAdmin()}
-function startAdmin(){if(unsubV)unsubV();adminBusy=false;unsubV=DB.watchVoters(v=>{VOT=v;if(!adminBusy)renderAdmin()})}
+function startAdmin(){if(unsubV)unsubV();adminBusy=false;ap().innerHTML=`<div class="apwrap"><div class="aphead"><h2>Área do admin</h2><button class="btn adm" id="apback">Voltar</button></div><p>Carregando…</p></div>`;$("apback").onclick=closeAdmin;
+ unsubV=DB.watchVoters((v,err)=>{if(err){ap().innerHTML=`<div class="apwrap"><div class="aphead"><h2>Área do admin</h2><button class="btn adm" id="apback">Voltar</button></div><p class="pinerr">Não consegui ler os votos: ${esc(err.code||err.message||err)}</p><p>Se for <b>permission-denied</b>, as regras do Firestore ainda não foram publicadas ou você não está logado com a conta admin.</p></div>`;$("apback").onclick=closeAdmin;return}VOT=v;if(!adminBusy)renderAdmin()})}
 function closeAdmin(){if(unsubV){unsubV();unsubV=null}adminBusy=false;ap().classList.remove("on");render()}
 function reload(){adminBusy=false;if(DB.mode==="local"){VOT=L.g().voters;S.closed=L.g().closed}renderAdmin()}
 function renderDenied(){ap().innerHTML=`<div class="apwrap"><div class="aphead"><h2>Área do admin</h2><button class="btn adm" id="apback">Voltar</button></div><p>Acesso restrito ao admin.</p></div>`;$("apback").onclick=closeAdmin}
