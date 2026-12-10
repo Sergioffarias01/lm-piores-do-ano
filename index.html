@@ -224,7 +224,7 @@ function renderStart(){
   if(!cl)h+=aviso()+`<p>No dia da eleição, quem discordar do resultado pode denunciar fraude antes de a urna abrir.</p>`;
   if(!cl&&!VOTED)btn+=`<button class="btn go" id="open">Abrir urna</button>`;
   btn+=`<button class="btn fraud" id="fraud">🚨 Denunciar fraude</button>`;
-  btn+=`<button class="adminlink" id="adminbtn">Área do admin</button>`;
+  if(DB.mode==="local"||isAdmin())btn+=`<button class="adminlink" id="adminbtn">Área do admin</button>`;
   if(ME)btn+=`<button class="adminlink" id="out">Sair (${esc(ME.email||ME.nome)})</button>`;
  }
  lcd.innerHTML=h+`<div style="margin-top:auto">${btn}</div>`;
