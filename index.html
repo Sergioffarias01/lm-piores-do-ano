@@ -75,6 +75,8 @@ body{display:flex;justify-content:center;padding:12px}
 .navrow{display:flex;gap:8px;justify-content:space-between;margin-top:10px}
 .navbtn{font:inherit;font-size:.85rem;padding:6px 10px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;cursor:pointer}
 .navbtn.arm{background:#b3261e;color:#fff;border-color:#b3261e}
+@keyframes pl{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(255,160,0,.55)}}
+.pulse{animation:pl .9s infinite}
 </style></head><body>
 <main class="urna">
  <section class="lcd" id="lcd" aria-live="polite"></section>
@@ -104,7 +106,8 @@ const ADMIN_EMAIL="sergiofariasfilho.cs@gmail.com";
    Enquanto for null, a urna roda só neste aparelho (modo teste, admin por PIN). */
 const FIREBASE_CONFIG={apiKey:"AIzaSyDmBz_MrsubyhPT5qzv2fwEkfRGMgmWZWc",authDomain:"lm-piores-do-ano.firebaseapp.com",projectId:"lm-piores-do-ano",storageBucket:"lm-piores-do-ano.firebasestorage.app",messagingSenderId:"493985253353",appId:"1:493985253353:web:347dd7552c5d57f24d6d78"};
 const LOCAL_PIN="lm2026"; // só vale no modo teste local
-const MSG_NULO="Número inexistente - Vote direito, arrombado!";
+const MSG_NULO="Número inexistente - Vote direito, arrombado! Aperte CORRIGE e digite um número da legenda.";
+const msgNulo=()=>{const o=CATS[ci].only;return o?`Aqui só tem ${o.length===2?"dois candidatos":"um candidato"}: ${o.map(n=>String(n).padStart(2,"0")+" "+CAND[n].nome).join(" e ")} - Vote direito, arrombado! Aperte CORRIGE e digite um deles.`:MSG_NULO};
 let navArm=false;
 const MSG_BRANCO="A democracia do LM não permite votar em Branco - Vote logo, arrombado!";
 const $=id=>document.getElementById(id);
@@ -242,8 +245,8 @@ function renderVote(){
  if(!complete||c)h+=`</div>`;
  if(warn)h+=`<div class="alertmsg">${esc(warn)}</div>`;
  h+=`<div class="navrow">${ci>0?`<button class="navbtn" data-nav="prev">← Voto anterior</button>`:""}<button class="navbtn${navArm?" arm":""}" data-nav="home">${navArm?"Tem certeza? Perde os votos já dados":"⌂ Voltar ao início"}</button></div>`;
- h+=`<div class="foot">${complete?"Aperte a tecla:<br><b>VERDE</b> para CONFIRMAR este voto<br><b>LARANJA</b> para REINICIAR este voto":"Digite o número do candidato (veja a legenda)"}</div>`;
- lcd.innerHTML=h}
+ h+=`<div class="foot">${complete?(c?"Aperte a tecla:<br><b>VERDE</b> para CONFIRMAR este voto<br><b>LARANJA</b> para REINICIAR este voto":"Número errado! Aperte <b>LARANJA (CORRIGE)</b> e digite outro número"):"Digite o número do candidato (veja a legenda)"}</div>`;
+ lcd.innerHTML=h;const cb=document.querySelector("[data-a=corrige]");if(cb)cb.classList.toggle("pulse",complete&&!c)}
 lcd.addEventListener("click",e=>{
  const b=e.target.closest("[data-nav]");if(!b||view!=="vote")return;
  if(b.dataset.nav==="prev"){if(ci>0){ci--;const v=ballot.pop();digits=v&&/^\d\d$/.test(v)?[+v[0],+v[1]]:[];warn="";navArm=false;beep(600,.1);render()}return}
@@ -257,7 +260,7 @@ function act(a){
  if(a==="confirma"){
   if(digits.length<2)return;
   if(S.closed){view="start";render();return}
-  const w=who();if(!w){warn=MSG_NULO;beep(300,.3);vib(150);render();return}
+  const w=who();if(!w){warn=msgNulo();beep(300,.3);vib(150);render();return}
   ballot.push(String(w));warn="";navArm=false;
   if(ci<CATS.length-1){ci++;digits=[];beep(1000,.4);vib(150);render();return}
   finish()}}
