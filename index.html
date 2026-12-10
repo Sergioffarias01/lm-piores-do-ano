@@ -224,7 +224,7 @@ function renderStart(){
   if(!cl)h+=aviso()+`<p>No dia da eleição, quem discordar do resultado pode denunciar fraude antes de a urna abrir.</p>`;
   if(!cl&&!VOTED)btn+=`<button class="btn go" id="open">Abrir urna</button>`;
   btn+=`<button class="btn fraud" id="fraud">🚨 Denunciar fraude</button>`;
-  if(DB.mode==="local"||isAdmin())btn+=`<button class="adminlink" id="adminbtn">Área do admin</button>`;
+  btn+=`<button class="adminlink" id="adminbtn">Área do admin</button>`;
   if(ME)btn+=`<button class="adminlink" id="out">Sair (${esc(ME.email||ME.nome)})</button>`;
  }
  lcd.innerHTML=h+`<div style="margin-top:auto">${btn}</div>`;
@@ -280,7 +280,7 @@ function startAdmin(){if(unsubV)unsubV();adminBusy=false;ap().innerHTML=`<div cl
  unsubV=DB.watchVoters((v,err)=>{if(err){ap().innerHTML=`<div class="apwrap"><div class="aphead"><h2>Área do admin</h2><button class="btn adm" id="apback">Voltar</button></div><p class="pinerr">Não consegui ler os votos: ${esc(err.code||err.message||err)}</p><p>Se for <b>permission-denied</b>, as regras do Firestore ainda não foram publicadas ou você não está logado com a conta admin.</p></div>`;$("apback").onclick=closeAdmin;return}VOT=v;if(!adminBusy)renderAdmin()})}
 function closeAdmin(){if(unsubV){unsubV();unsubV=null}adminBusy=false;ap().classList.remove("on");render()}
 function reload(){adminBusy=false;if(DB.mode==="local"){VOT=L.g().voters;S.closed=L.g().closed}renderAdmin()}
-function renderDenied(){ap().innerHTML=`<div class="apwrap"><div class="aphead"><h2>Área do admin</h2><button class="btn adm" id="apback">Voltar</button></div><p>Acesso restrito ao admin.</p></div>`;$("apback").onclick=closeAdmin}
+function renderDenied(){ap().innerHTML=`<div class="apwrap"><div class="aphead"><h2>Área do admin</h2><button class="btn adm" id="apback">Voltar</button></div><p class="alertmsg">Acesso negado, curioso! Aqui só entra o admin. Volta lá e vota logo, arrombado!</p></div>`;$("apback").onclick=closeAdmin}
 function renderPin(){
  ap().innerHTML=`<div class="apwrap"><div class="aphead"><h2>Área do admin</h2><button class="btn adm" id="apback">Voltar</button></div><p>Modo teste: digite o PIN.</p><input id="pin" type="password" autocomplete="off" aria-label="PIN de admin"><button class="btn go" id="pinok">Entrar</button><p id="pinerr" class="pinerr"></p></div>`;
  const go=()=>{if($("pin").value===LOCAL_PIN){Local.unlocked=true;startAdmin()}else $("pinerr").textContent="PIN incorreto."};
