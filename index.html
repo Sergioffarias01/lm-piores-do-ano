@@ -214,9 +214,10 @@ function renderStart(){
   if(cl)h+=`<div class="closed">VOTAÇÃO ENCERRADA</div><p>A urna está travada e não aceita novos votos.</p>`;
   else if(VOTED)h+=`<div class="closed okv">VOTO REGISTRADO</div><p>Valeu, ${esc(ME.nome)}! Seu voto já foi computado.</p>`;
   else h+=`<p>Urna pronta para a votação.</p>`;
-  if(!cl)h+=aviso()+`<p>No dia da eleição, quem discordar do resultado pode denunciar fraude antes de a urna abrir.</p>`;
+  const canF=VOTED||DB.mode==="local";
+  if(!cl)h+=aviso()+(canF?`<p>No dia da eleição, quem discordar do resultado pode denunciar fraude.</p>`:"");
   if(!cl&&!VOTED)btn+=`<button class="btn go" id="open">Abrir urna</button>`;
-  btn+=`<button class="btn fraud" id="fraud">🚨 Denunciar fraude</button>`;
+  if(canF)btn+=`<button class="btn fraud" id="fraud">🚨 Denunciar fraude</button>`;
   if(DB.mode==="local"||isAdmin())btn+=`<button class="adminlink" id="adminbtn">Área do admin</button>`;
   if(ME)btn+=`<button class="adminlink" id="out">Sair (${esc(ME.email||ME.nome)})</button>`;
  }
