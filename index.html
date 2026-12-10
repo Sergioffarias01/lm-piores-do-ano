@@ -158,13 +158,6 @@ const Cloud={
   const {F,fs}=Cloud,subs=Cloud.unsubs,onErr=e=>console.warn("firestore:",e&&e.code||e);
   subs.push(F.onSnapshot(F.doc(fs,"config","state"),s=>{S.closed=s.exists()?!!s.data().closed:false;render();if(ap().classList.contains("on")&&isAdmin()&&!adminBusy)renderAdmin()},onErr));
   subs.push(F.onSnapshot(F.doc(fs,"voters",ME.uid),s=>{VOTED=s.exists();render()},onErr));
-  let base=null;
-  subs.push(F.onSnapshot(F.doc(fs,"fraud","last"),s=>{
-   if(s.metadata&&s.metadata.hasPendingWrites)return;
-   const d=s.exists()?s.data({serverTimestamps:"estimate"}):null,t=d&&d.at&&d.at.toMillis?d.at.toMillis():0;
-   if(base===null){base=t;return}
-   if(t>base){base=t;if(view==="start")fraude(d.by)}
-  },onErr));
  },
  async signIn(){const {Au,auth}=Cloud;await Au.signInWithPopup(auth,new Au.GoogleAuthProvider())},
  async signOut(){await Cloud.Au.signOut(Cloud.auth)},
@@ -173,7 +166,7 @@ const Cloud={
  watchVoters(cb){const {F,fs}=Cloud;return F.onSnapshot(F.collection(fs,"voters"),snap=>cb(snap.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return{id:d.id,nome:x.nome||"",email:x.email||"",at:x.at&&x.at.toMillis?x.at.toMillis():0,ballot:Array.isArray(x.ballot)?x.ballot:[]}})),e=>{console.warn("firestore:",e&&e.code||e);cb(null,e)})},
  async deleteVoter(id){const {F,fs}=Cloud;await F.deleteDoc(F.doc(fs,"voters",id))},
  async resetAll(){const {F,fs}=Cloud;const snap=await F.getDocs(F.collection(fs,"voters"));let b=F.writeBatch(fs),n=0;for(const d of snap.docs){b.delete(d.ref);if(++n%400===0){await b.commit();b=F.writeBatch(fs)}}await b.commit();await Cloud.setClosed(false)},
- async fraud(){const {F,fs}=Cloud;await F.setDoc(F.doc(fs,"fraud","last"),{at:F.serverTimestamp(),by:ME.nome})}
+ async fraud(){fraude()}
 };
 const DB=FIREBASE_CONFIG?Cloud:Local;
 const isAdmin=()=>DB.mode==="cloud"?!!(ME&&ME.email&&ME.email.toLowerCase()===ADMIN_EMAIL):Local.unlocked;
