@@ -255,6 +255,7 @@ lcd.addEventListener("click",e=>{
 function press(n){if(view!=="vote"||digits.length>=2)return;digits.push(n);warn="";beep(900,.08);render()}
 function act(a){
  if(view!=="vote")return;
+ if(a==="branco"&&CATS[ci].nulo){if(S.closed){view="start";render();return}digits=[];ballot.push("nulo");warn="";navArm=false;if(ci<CATS.length-1){ci++;beep(1000,.4);vib(150);render();return}finish();return}
  if(a==="branco"){warn=MSG_BRANCO;beep(300,.3);vib(150);render();return}
  if(a==="corrige"){digits=[];warn="";beep(600,.1);render();return}
  if(a==="confirma"){
